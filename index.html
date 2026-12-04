@@ -25,9 +25,14 @@
                 <h1 id="header-title" class="text-xl font-bold tracking-tight">Den / Debt Tracker</h1>
                 <p id="header-subtitle" class="text-xs text-blue-100 opacity-90">Page 1: Manage Debts & Contacts</p>
             </div>
-            <button onclick="openInfoModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition text-sm">
-                <i class="fa-solid fa-question"></i>
-            </button>
+            <div class="flex items-center gap-2">
+                <button onclick="openBackupModal()" title="نسخ احتياطي واسترجاع" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition text-sm">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                </button>
+                <button onclick="openInfoModal()" title="معلومات" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition text-sm">
+                    <i class="fa-solid fa-question"></i>
+                </button>
+            </div>
         </header>
 
         <!-- Main Content Area (Scrollable) -->
@@ -85,8 +90,29 @@
                 <!-- Date Picker Card -->
                 <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
                     <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Shift / Entry Date</label>
-                    <input type="date" id="jarde-date" onchange="saveJardeData()" 
+                    <input type="date" id="jarde-date" onchange="loadJardeDataForDate(this.value)" 
                         class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- LBP to USD Quick Converter Card -->
+                <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-4 shadow-sm space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-calculator text-emerald-600"></i> حاسبة الليرة اللبنانية (LBP → $)
+                        </span>
+                        <div class="flex items-center gap-1">
+                            <span class="text-[10px] text-emerald-700 font-semibold">سعر الصرف:</span>
+                            <input type="number" id="lbp-rate" value="89500" onchange="saveLbpRate()" 
+                                class="w-20 bg-white border border-emerald-300 rounded-lg px-2 py-0.5 text-xs font-bold text-emerald-900 text-center focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="number" id="lbp-input" placeholder="المبلغ بالليرة (مثلاً: 1000000)" 
+                            class="flex-1 bg-white border border-emerald-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button type="button" onclick="addLbpToCash()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-bold shadow-sm transition active:scale-95 whitespace-nowrap">
+                            + أضف للكاش
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Manual Input Fields Card -->
@@ -151,7 +177,10 @@
                 <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-lg flex justify-between items-center">
                     <div>
                         <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Total Jardé Sum</span>
-                        <div id="jarde-total-display" class="text-3xl font-black mt-0.5 text-emerald-400">$0.00</div>
+                        <div class="flex items-baseline gap-2 mt-0.5">
+                            <div id="jarde-total-display" class="text-3xl font-black text-emerald-400">$0.00</div>
+                            <span id="jarde-diff-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full"></span>
+                        </div>
                         <p class="text-[11px] text-slate-400 mt-0.5">Sum of Cash + Den + Alfa + App + Whish</p>
                     </div>
                     <button onclick="saveJardeData(true)" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-4 py-3 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/20 transition active:scale-95 flex items-center gap-1.5">
@@ -223,6 +252,11 @@
                                 class="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                     </div>
+                    <div id="debt-note-wrapper">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ملاحظة / السبب (اختياري)</label>
+                        <input type="text" id="debt-note" placeholder="مثال: بطاقة ألفا، تحويل ويش..."
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
                     <div class="flex gap-3 pt-2">
                         <button type="button" onclick="closeModal('modal-debt')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl text-sm font-semibold transition">إلغاء</button>
                         <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-sm font-semibold shadow-md shadow-blue-500/20 transition">حفظ</button>
@@ -251,6 +285,11 @@
                                 class="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                         <p id="payment-helper-text" class="text-[11px] text-slate-500 mt-1.5">أدخل المبلغ المطلوب.</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ملاحظة / السبب (اختياري)</label>
+                        <input type="text" id="payment-note" placeholder="مثال: كاش، ويش، بطاقة..."
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
                     <div class="flex gap-3 pt-2">
                         <button type="button" onclick="closeModal('modal-payment')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl text-sm font-semibold transition">إلغاء</button>
@@ -303,6 +342,54 @@
             </div>
         </div>
 
+        <!-- Person Transaction History Modal -->
+        <div id="modal-history" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+            <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+                <div class="bg-slate-900 text-white px-5 py-4 flex justify-between items-center">
+                    <div>
+                        <h3 id="history-modal-title" class="font-bold text-base">سجل حركات الحساب</h3>
+                        <p id="history-modal-subtitle" class="text-[11px] text-slate-300">تفاصيل الديون والدفعات</p>
+                    </div>
+                    <button onclick="closeModal('modal-history')" class="text-slate-400 hover:text-white p-1">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+                <div class="p-4">
+                    <div id="person-history-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                        <!-- History logs inserted dynamically -->
+                    </div>
+                    <button onclick="closeModal('modal-history')" class="w-full mt-4 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl text-sm font-semibold transition">إغلاق</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Backup & Restore Modal -->
+        <div id="modal-backup" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+            <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+                <div class="bg-indigo-700 text-white px-5 py-4 flex justify-between items-center">
+                    <h3 class="font-bold text-base"><i class="fa-solid fa-shield-halved mr-1.5"></i> النسخ الاحتياطي والاسترجاع</h3>
+                    <button onclick="closeModal('modal-backup')" class="text-indigo-200 hover:text-white p-1">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+                <div class="p-5 space-y-4 text-right" dir="rtl">
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        احفظ نسخة احتياطية من جميع الديون وسجلات الجرد في ملف على هاتفك لحماية بياناتك من الضياع.
+                    </p>
+                    <button onclick="exportBackup()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl text-sm font-bold shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-download"></i> تصدير نسخة احتياطية (حفظ ملف)
+                    </button>
+                    <div class="border-t border-slate-100 pt-3">
+                        <label class="block text-xs font-bold text-slate-700 mb-2">استرجاع بيانات من ملف سابق:</label>
+                        <input type="file" id="backup-file-input" accept=".json" onchange="importBackup(event)" class="hidden">
+                        <button onclick="document.getElementById('backup-file-input').click()" class="w-full bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-upload text-indigo-600"></i> اختيار ملف النسخة الاحتياطية (.json)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Toast Notification -->
         <div id="toast" class="absolute top-16 inset-x-4 mx-auto max-w-xs bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-medium z-50 transform -translate-y-16 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-2">
             <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
@@ -323,6 +410,12 @@
             // Set default date for Jardé
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('jarde-date').value = today;
+
+            // Load saved LBP rate
+            const savedRate = localStorage.getItem('jarde_lbp_rate');
+            if (savedRate) {
+                document.getElementById('lbp-rate').value = savedRate;
+            }
 
             // Load saved Jardé fields if available for today, otherwise defaults
             loadJardeDataForDate(today);
@@ -365,28 +458,49 @@
         function renderDebts() {
             const listEl = document.getElementById('debts-list');
             const emptyEl = document.getElementById('debts-empty');
-            const searchVal = document.getElementById('search-input').value.toLowerCase();
-            const sortVal = document.getElementById('sort-select').value;
+            const searchInput = document.getElementById('search-input');
+            const sortSelect = document.getElementById('sort-select');
 
-            // Filter
-            let filtered = debts.filter(d => d.name.toLowerCase().includes(searchVal) || d.phone.includes(searchVal));
+            if (!listEl || !emptyEl) return;
 
-            // Sort
-            filtered.sort((a, b) => {
-                if (sortVal === 'date-desc') return new Date(b.createdAt) - new Date(a.createdAt);
-                if (sortVal === 'amount-desc') return b.amount - a.amount;
-                if (sortVal === 'amount-asc') return a.amount - b.amount;
-                if (sortVal === 'name-asc') return a.name.localeCompare(b.name);
-                return 0;
+            const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+            const sortBy = sortSelect ? sortSelect.value : 'date-desc';
+
+            // Filter by name or phone
+            let filtered = debts.filter(d => {
+                const nameMatch = (d.name || '').toLowerCase().includes(query);
+                const phoneMatch = (d.phone || '').toLowerCase().includes(query);
+                return nameMatch || phoneMatch;
             });
 
-            // Calculate total debt
+            // Sort filtered debts
+            filtered.sort((a, b) => {
+                if (sortBy === 'amount-desc') {
+                    return Number(b.amount) - Number(a.amount);
+                } else if (sortBy === 'amount-asc') {
+                    return Number(a.amount) - Number(b.amount);
+                } else if (sortBy === 'name-asc') {
+                    return (a.name || '').localeCompare(b.name || '', 'ar');
+                } else {
+                    return new Date(b.createdAt) - new Date(a.createdAt);
+                }
+            });
+
+            // Calculate total debt (net balance including any customer credits)
             const totalDebt = debts.reduce((sum, d) => sum + Number(d.amount), 0);
-            document.getElementById('total-debt-display').innerText = '$' + totalDebt.toFixed(2);
+            const totalDisplay = document.getElementById('total-debt-display');
+            if (totalDebt < 0) {
+                totalDisplay.innerText = '-$' + Math.abs(totalDebt).toFixed(2);
+                totalDisplay.className = 'text-2xl font-extrabold text-emerald-700 mt-0.5';
+            } else {
+                totalDisplay.innerText = '$' + totalDebt.toFixed(2);
+                totalDisplay.className = 'text-2xl font-extrabold text-indigo-900 mt-0.5';
+            }
 
             if (filtered.length === 0) {
                 listEl.innerHTML = '';
                 emptyEl.classList.remove('hidden');
+                updateTotalDenInJarde();
                 return;
             }
 
@@ -395,26 +509,41 @@
 
             filtered.forEach(d => {
                 const dateStr = new Date(d.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-                const cleanPhone = d.phone.replace(/[^0-9+]/g, '');
+                const cleanPhone = (d.phone || '').replace(/[^0-9+]/g, '');
+                const amt = Number(d.amount);
+                const isCredit = amt < 0;
                 
                 // Arabic WhatsApp Message
-                const waText = 'عزيزي ' + d.name + '، لديك مبلغ $' + Number(d.amount).toFixed(2) + '. يرجى الدفع في أقرب وقت ممكن. شكراً لك!';
+                const waText = isCredit 
+                    ? 'عزيزي ' + d.name + '، لديك رصيد زائد بقيمة $' + Math.abs(amt).toFixed(2) + ' في حسابك لدينا. شكراً لك!'
+                    : 'عزيزي ' + d.name + '، لديك مبلغ $' + amt.toFixed(2) + '. يرجى الدفع في أقرب وقت ممكن. شكراً لك!';
                 const waMessage = encodeURIComponent(waText);
                 const waLink = 'https://wa.me/' + cleanPhone + '?text=' + waMessage;
 
+                const statusLabel = isCredit ? 'رصيد له (مدفوع زيادة)' : (amt === 0 ? 'مسدد بالكامل' : 'الدن');
+                const statusLabelColor = isCredit ? 'text-emerald-600 font-bold' : 'text-slate-400 font-medium';
+                const amountText = isCredit ? '-$' + Math.abs(amt).toFixed(2) : '$' + amt.toFixed(2);
+                const amountColor = isCredit ? 'text-emerald-600' : (amt === 0 ? 'text-slate-500' : 'text-rose-600');
+                const cardBorder = isCredit ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200 bg-white';
+
                 html += `
-                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition space-y-3">
+                    <div class="${cardBorder} border rounded-2xl p-4 shadow-sm hover:shadow-md transition space-y-3">
                         <div class="flex justify-between items-start">
-                            <div>
-                                <h4 class="font-bold text-slate-800 text-base">${escapeHtml(d.name)}</h4>
+                            <div onclick="openPersonHistory('${d.id}')" class="cursor-pointer group flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    <h4 class="font-bold text-slate-800 text-base group-hover:text-blue-600 transition">${escapeHtml(d.name)}</h4>
+                                    <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md group-hover:bg-blue-50 group-hover:text-blue-600 transition">
+                                        <i class="fa-solid fa-clock-rotate-left"></i> السجل
+                                    </span>
+                                </div>
                                 <div class="flex items-center gap-2 mt-0.5">
                                     <span class="text-xs text-slate-400"><i class="fa-solid fa-phone mr-1"></i>${escapeHtml(d.phone)}</span>
                                     <span class="text-[10px] text-slate-400">• ${dateStr}</span>
                                 </div>
                             </div>
                             <div class="text-right">
-                                <span class="text-xs text-slate-400 block font-medium">الدن</span>
-                                <span class="text-lg font-black text-rose-600">$${Number(d.amount).toFixed(2)}</span>
+                                <span class="text-[11px] ${statusLabelColor} block">${statusLabel}</span>
+                                <span class="text-lg font-black ${amountColor}" dir="ltr">${amountText}</span>
                             </div>
                         </div>
 
@@ -500,6 +629,8 @@
             document.getElementById('debt-name').value = '';
             document.getElementById('debt-phone').value = '';
             document.getElementById('debt-amount').value = '';
+            document.getElementById('debt-note').value = '';
+            document.getElementById('debt-note-wrapper').classList.remove('hidden');
 
             const cpWrapper = document.getElementById('contact-picker-wrapper');
             if ('contacts' in navigator && 'select' in navigator.contacts) {
@@ -521,6 +652,8 @@
             document.getElementById('debt-name').value = person.name;
             document.getElementById('debt-phone').value = person.phone;
             document.getElementById('debt-amount').value = person.amount;
+            document.getElementById('debt-note').value = '';
+            document.getElementById('debt-note-wrapper').classList.remove('hidden');
 
             document.getElementById('contact-picker-wrapper').classList.add('hidden');
             document.getElementById('modal-debt').classList.remove('hidden');
@@ -533,6 +666,7 @@
             const name = document.getElementById('debt-name').value.trim();
             const phone = document.getElementById('debt-phone').value.trim();
             const amount = parseFloat(document.getElementById('debt-amount').value) || 0;
+            const noteInput = document.getElementById('debt-note').value.trim();
 
             if (!name || !phone) {
                 showToast("يرجى إدخال الاسم ورقم الهاتف");
@@ -542,18 +676,36 @@
             if (id) {
                 const person = debts.find(d => d.id === id);
                 if (person) {
+                    if (!person.history) person.history = [];
+                    if (person.amount !== amount || noteInput) {
+                        person.history.unshift({
+                            type: 'edit',
+                            amount: amount,
+                            note: noteInput ? 'تعديل الرصيد: ' + noteInput : 'تعديل يدوي للرصيد',
+                            date: new Date().toISOString()
+                        });
+                    }
                     person.name = name;
                     person.phone = phone;
                     person.amount = amount;
                     showToast("تم تعديل بيانات " + name + " بنجاح");
                 }
             } else {
+                const nowIso = new Date().toISOString();
                 const newPerson = {
                     id: 'debt_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
                     name: name,
                     phone: phone,
                     amount: amount,
-                    createdAt: new Date().toISOString()
+                    createdAt: nowIso,
+                    history: [
+                        {
+                            type: 'add',
+                            amount: amount,
+                            note: noteInput ? noteInput : 'فتح حساب جديد',
+                            date: nowIso
+                        }
+                    ]
                 };
                 debts.push(newPerson);
                 showToast("تم إضافة " + name + " بنجاح");
@@ -567,12 +719,10 @@
         function deleteDebt(id) {
             const person = debts.find(d => d.id === id);
             if (!person) return;
-            if (confirm("هل أنت متأكد من حذف " + person.name + "؟")) {
-                debts = debts.filter(d => d.id !== id);
-                saveDebtsToStorage();
-                renderDebts();
-                showToast("تم الحذف بنجاح");
-            }
+            debts = debts.filter(d => d.id !== id);
+            saveDebtsToStorage();
+            renderDebts();
+            showToast("تم حذف حساب " + person.name + " بنجاح");
         }
 
         function openMenuDropdown(id) {
@@ -590,27 +740,35 @@
             document.getElementById('payment-debt-id').value = id;
             document.getElementById('payment-action-type').value = action;
             document.getElementById('payment-amount').value = '';
+            document.getElementById('payment-note').value = '';
 
             const modalTitle = document.getElementById('payment-modal-title');
             const helperText = document.getElementById('payment-helper-text');
             const submitBtn = document.getElementById('payment-submit-btn');
+            const currentBalText = person.amount < 0 ? '-$' + Math.abs(person.amount).toFixed(2) + ' (رصيد له)' : '$' + person.amount.toFixed(2);
 
             if (action === 'pay100') {
-                if (confirm("هل أنت متأكد من تصفير دين " + person.name + " بالكامل؟")) {
-                    person.amount = 0;
-                    saveDebtsToStorage();
-                    renderDebts();
-                    showToast("تم تصفير دين " + person.name + " بنجاح");
-                }
+                const paidFull = person.amount;
+                if (!person.history) person.history = [];
+                person.history.unshift({
+                    type: 'pay',
+                    amount: Math.abs(paidFull),
+                    note: 'تصفير الحساب 100%',
+                    date: new Date().toISOString()
+                });
+                person.amount = 0;
+                saveDebtsToStorage();
+                renderDebts();
+                showToast("تم تصفير حساب " + person.name + " بنجاح");
                 return;
             } else if (action === 'partial') {
-                modalTitle.innerText = "تسجيل دفعة لـ " + person.name + " (الدين الحالي: $" + person.amount.toFixed(2) + ")";
-                helperText.innerText = "أدخل المبلغ المدفوع (مثلاً: إذا كان الدين 100 ودفع 10، سيصبح الباقي 90).";
+                modalTitle.innerText = "تسجيل دفعة لـ " + person.name + " (الحساب: " + currentBalText + ")";
+                helperText.innerText = "إذا دفع مبلغاً أكبر من دينه، سيظهر الفرق بالسالب (-$) كرصيد له.";
                 submitBtn.innerText = "خصم المبلغ المدفوع";
                 submitBtn.className = "flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-semibold shadow-md shadow-emerald-500/20 transition";
             } else if (action === 'add') {
-                modalTitle.innerText = "إضافة دين جديد على حساب " + person.name + " (الدين الحالي: $" + person.amount.toFixed(2) + ")";
-                helperText.innerText = "أدخل المبلغ المراد إضافته فوق الدين الحالي.";
+                modalTitle.innerText = "إضافة دين على " + person.name + " (الحساب: " + currentBalText + ")";
+                helperText.innerText = "أدخل المبلغ المراد إضافته على حسابه.";
                 submitBtn.innerText = "إضافة الدين";
                 submitBtn.className = "flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-sm font-semibold shadow-md shadow-indigo-500/20 transition";
             }
@@ -623,22 +781,106 @@
             const id = document.getElementById('payment-debt-id').value;
             const action = document.getElementById('payment-action-type').value;
             const inputAmount = parseFloat(document.getElementById('payment-amount').value) || 0;
+            const noteInput = document.getElementById('payment-note').value.trim();
             const person = debts.find(d => d.id === id);
 
             if (person) {
+                if (!person.history) person.history = [];
                 if (action === 'partial') {
-                    person.amount -= inputAmount;
-                    if (person.amount < 0) person.amount = 0;
-                    showToast("تم خصم الدفعة بنجاح. الباقي: $" + person.amount.toFixed(2));
+                    person.amount = Number((person.amount - inputAmount).toFixed(2));
+                    const isOverpaid = person.amount < 0;
+                    const defaultNote = isOverpaid ? 'دفعة (تتضمن زيادة رصيد له)' : 'دفعة';
+                    person.history.unshift({
+                        type: 'pay',
+                        amount: inputAmount,
+                        note: noteInput ? noteInput : defaultNote,
+                        date: new Date().toISOString()
+                    });
+                    if (isOverpaid) {
+                        showToast("تم تسجيل الدفعة. الرصيد الزائد له: -$" + Math.abs(person.amount).toFixed(2));
+                    } else {
+                        showToast("تم خصم الدفعة بنجاح. الباقي: $" + person.amount.toFixed(2));
+                    }
                 } else if (action === 'add') {
-                    person.amount += inputAmount;
-                    showToast("تم إضافة الدين بنجاح. المجموع الجديد: $" + person.amount.toFixed(2));
+                    person.amount = Number((person.amount + inputAmount).toFixed(2));
+                    person.history.unshift({
+                        type: 'add',
+                        amount: inputAmount,
+                        note: noteInput ? noteInput : 'إضافة دين جديد',
+                        date: new Date().toISOString()
+                    });
+                    const balStr = person.amount < 0 ? '-$' + Math.abs(person.amount).toFixed(2) : '$' + person.amount.toFixed(2);
+                    showToast("تمت الإضافة بنجاح. الرصيد الحالي: " + balStr);
                 }
                 
                 saveDebtsToStorage();
                 renderDebts();
                 closeModal('modal-payment');
             }
+        }
+
+        // Open Person Transaction History Modal
+        function openPersonHistory(id) {
+            const person = debts.find(d => d.id === id);
+            if (!person) return;
+
+            document.getElementById('history-modal-title').innerText = "سجل حركات: " + person.name;
+            const balLabel = person.amount < 0 
+                ? "رصيد له (مدفوع زيادة): -$" + Math.abs(person.amount).toFixed(2)
+                : "الرصيد المتبقي حالياً: $" + Number(person.amount).toFixed(2);
+            document.getElementById('history-modal-subtitle').innerText = balLabel;
+
+            const listEl = document.getElementById('person-history-list');
+            const history = person.history || [];
+
+            if (history.length === 0) {
+                const fallbackDate = new Date(person.createdAt).toLocaleString('ar-LB', { dateStyle: 'medium', timeStyle: 'short' });
+                listEl.innerHTML = `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex justify-between items-center text-right" dir="rtl">
+                        <div>
+                            <span class="text-xs font-bold text-slate-800 block">رصيد افتتاحي</span>
+                            <span class="text-[10px] text-slate-400">${fallbackDate}</span>
+                        </div>
+                        <span class="text-sm font-bold text-rose-600">+$${Number(person.amount).toFixed(2)}</span>
+                    </div>
+                `;
+            } else {
+                let html = '';
+                history.forEach(item => {
+                    const dt = new Date(item.date).toLocaleString('ar-LB', { dateStyle: 'medium', timeStyle: 'short' });
+                    let badgeClass = 'text-rose-600';
+                    let sign = '+';
+                    let icon = 'fa-arrow-trend-up text-rose-500';
+
+                    if (item.type === 'pay') {
+                        badgeClass = 'text-emerald-600';
+                        sign = '-';
+                        icon = 'fa-arrow-trend-down text-emerald-500';
+                    } else if (item.type === 'edit') {
+                        badgeClass = 'text-blue-600';
+                        sign = '=';
+                        icon = 'fa-pen text-blue-500';
+                    }
+
+                    html += `
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex justify-between items-center text-right" dir="rtl">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-xs">
+                                    <i class="fa-solid ${icon}"></i>
+                                </div>
+                                <div>
+                                    <span class="text-xs font-bold text-slate-800 block">${escapeHtml(item.note)}</span>
+                                    <span class="text-[10px] text-slate-400">${dt}</span>
+                                </div>
+                            </div>
+                            <span class="text-sm font-black ${badgeClass}" dir="ltr">${sign}$${Number(item.amount).toFixed(2)}</span>
+                        </div>
+                    `;
+                });
+                listEl.innerHTML = html;
+            }
+
+            document.getElementById('modal-history').classList.remove('hidden');
         }
 
         // Merge Debts Logic
@@ -676,6 +918,13 @@
             const targetPerson = debts.find(d => d.id === targetId);
 
             if (sourcePerson && targetPerson) {
+                if (!targetPerson.history) targetPerson.history = [];
+                targetPerson.history.unshift({
+                    type: 'add',
+                    amount: sourcePerson.amount,
+                    note: 'دمج حساب من ' + sourcePerson.name,
+                    date: new Date().toISOString()
+                });
                 targetPerson.amount += sourcePerson.amount;
                 debts = debts.filter(d => d.id !== sourceId);
                 saveDebtsToStorage();
@@ -692,6 +941,27 @@
 
 
         // ================= PAGE 2 LOGIC (JARDÉ) =================
+
+        function saveLbpRate() {
+            const rate = parseFloat(document.getElementById('lbp-rate').value) || 89500;
+            localStorage.setItem('jarde_lbp_rate', rate);
+        }
+
+        function addLbpToCash() {
+            const lbpVal = parseFloat(document.getElementById('lbp-input').value) || 0;
+            const rate = parseFloat(document.getElementById('lbp-rate').value) || 89500;
+            if (lbpVal <= 0 || rate <= 0) {
+                showToast("أدخل مبلغاً صحيحاً بالليرة");
+                return;
+            }
+            const usdEquivalent = lbpVal / rate;
+            const cashInput = document.getElementById('jarde-cash');
+            const currentCash = parseFloat(cashInput.value) || 0;
+            cashInput.value = (currentCash + usdEquivalent).toFixed(2);
+            document.getElementById('lbp-input').value = '';
+            calculateJardeTotal();
+            showToast("تمت إضافة $" + usdEquivalent.toFixed(2) + " إلى الكاش");
+        }
 
         function getTotalDebtSum() {
             return debts.reduce(function(sum, d) { return sum + Number(d.amount); }, 0);
@@ -715,6 +985,32 @@
 
             const total = cash + den + alfa + app + whish;
             document.getElementById('jarde-total-display').innerText = '$' + total.toFixed(2);
+
+            // Compare with previous saved Jardé entry
+            const currentDate = document.getElementById('jarde-date').value;
+            const diffBadge = document.getElementById('jarde-diff-badge');
+            const previousRecords = jardeHistory
+                .filter(h => h.date < currentDate)
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            if (previousRecords.length > 0 && diffBadge) {
+                const prevTotal = Number(previousRecords[0].total) || 0;
+                const diff = total - prevTotal;
+                diffBadge.classList.remove('hidden', 'bg-emerald-500/20', 'text-emerald-300', 'bg-rose-500/20', 'text-rose-300', 'bg-slate-700', 'text-slate-300');
+                if (diff > 0) {
+                    diffBadge.classList.add('bg-emerald-500/20', 'text-emerald-300');
+                    diffBadge.innerText = '+$' + diff.toFixed(2) + ' عن السابق';
+                } else if (diff < 0) {
+                    diffBadge.classList.add('bg-rose-500/20', 'text-rose-300');
+                    diffBadge.innerText = '-$' + Math.abs(diff).toFixed(2) + ' عن السابق';
+                } else {
+                    diffBadge.classList.add('bg-slate-700', 'text-slate-300');
+                    diffBadge.innerText = '$0.00 فرق';
+                }
+            } else if (diffBadge) {
+                diffBadge.classList.add('hidden');
+            }
+
             return total;
         }
 
@@ -808,6 +1104,63 @@
             document.getElementById('modal-info').classList.remove('hidden');
         }
 
+        function openBackupModal() {
+            document.getElementById('modal-backup').classList.remove('hidden');
+        }
+
+        function exportBackup() {
+            const backupData = {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                debts: debts,
+                jardeHistory: jardeHistory,
+                lbpRate: document.getElementById('lbp-rate').value
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData, null, 2));
+            const downloadAnchor = document.createElement('a');
+            const dateStr = new Date().toISOString().split('T')[0];
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "jarde_backup_" + dateStr + ".json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("تم تنزيل ملف النسخة الاحتياطية بنجاح!");
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed.debts)) {
+                        debts = parsed.debts;
+                        localStorage.setItem('jarde_debts', JSON.stringify(debts));
+                    }
+                    if (Array.isArray(parsed.jardeHistory)) {
+                        jardeHistory = parsed.jardeHistory;
+                        localStorage.setItem('jarde_history', JSON.stringify(jardeHistory));
+                    }
+                    if (parsed.lbpRate) {
+                        document.getElementById('lbp-rate').value = parsed.lbpRate;
+                        localStorage.setItem('jarde_lbp_rate', parsed.lbpRate);
+                    }
+                    renderDebts();
+                    const currentDate = document.getElementById('jarde-date').value;
+                    loadJardeDataForDate(currentDate);
+                    renderJardeHistory();
+                    closeModal('modal-backup');
+                    showToast("تم استرجاع جميع البيانات بنجاح!");
+                } catch (err) {
+                    showToast("خطأ: الملف غير صالح للاسترجاع.");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
         function closeModal(modalId) {
             document.getElementById(modalId).classList.add('hidden');
         }
@@ -825,6 +1178,7 @@
         }
 
         function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
             const map = {
                 '&': '&amp;',
                 '<': '&lt;',
@@ -832,7 +1186,7 @@
                 '"': '&quot;',
                 "'": '&#039;'
             };
-            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+            return String(text).replace(/[&<>"']/g, function(m) { return map[m]; });
         }
     </script>
 </body>
